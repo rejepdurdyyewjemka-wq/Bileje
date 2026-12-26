@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bileje — Çakylyk dörediji</title>
+  <style>
+    :root {
+      --bg1: #fff0f6;
+      --bg2: #ffe3ec;
+      --card: #ffffff;
+      --accent: #e63973;
+      --accent-dark: #c2255c;
+      --text: #2b1922;
+      --muted: #6e5561;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 18px 45px rgba(230, 57, 115, 0.16);
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; color: var(--accent-dark); }
+    p.sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    label {
+      display: block;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #f1d2de;
+      border-radius: 14px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 84px; resize: vertical; }
+    .btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn.secondary { background: #ffe3ec; color: var(--accent-dark); margin-top: 10px; }
+    .btns-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 22px;
+      min-height: 60px;
+      position: relative;
+    }
+    .choice-yes, .choice-no {
+      padding: 13px 26px;
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .choice-yes { background: var(--accent); color: #fff; }
+    .choice-no { background: #f1f3f5; color: #333; transition: transform 0.15s ease; }
+    .link-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: #fff5f8;
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      word-break: break-all;
+      font-size: 13px;
+      display: none;
+    }
+    .emoji-hero { font-size: 54px; margin-bottom: 8px; }
+    .meta {
+      margin-top: 14px;
+      padding: 12px;
+      background: #fff5f8;
+      border-radius: 14px;
+      font-size: 14px;
+      color: var(--accent-dark);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card" id="creator">
+    <div class="emoji-hero">💌</div>
+    <h1>Bileje</h1>
+    <p class="sub">Duşuşyk çakylygyny döret we salgysyny iber</p>
+
+    <label>Görnüşi</label>
+    <select id="type">
+      <option value="☕ Kofe we duşuşyk">☕ Kofe we duşuşyk</option>
+      <option value="🌹 Romantik randewu">🌹 Romantik randewu</option>
+      <option value="🎂 Doglan gün">🎂 Doglan gün</option>
+      <option value="🎬 Kino we gezelenç">🎬 Kino we gezelenç</option>
+    </select>
+
+    <label>Kimden</label>
+    <input id="from" placeholder="Mysal: Jemşit" />
+
+    <label>Kime</label>
+    <input id="to" placeholder="Mysal: Söýgülime" />
+
+    <label>Hat / Çakylyk ýazgysy</label>
+    <textarea id="msg" placeholder="Bileje çykalymy?"></textarea>
+
+    <label>Wagt we ýer</label>
+    <input id="place" placeholder="Mysal: 19:00, Merkez park" />
+
+    <button class="btn" onclick="makeLink()">Salgy döret</button>
+    <div class="link-box" id="linkBox"></div>
+    <button class="btn secondary hidden" id="copyBtn" onclick="copyLink()">Salgyny kopiýala</button>
+    <button class="btn secondary hidden" id="openBtn" onclick="openInvite()">Çakylygy açyp gör</button>
+  </div>
+
+  <div class="card hidden" id="viewer">
+    <div class="emoji-hero" id="vEmoji">💌</div>
+    <div style="font-size:13px;color:var(--muted);font-weight:600;" id="vType"></div>
+    <h1 id="vTitle">Bileje çykalymy?</h1>
+    <p class="sub" id="vMsg"></p>
+    <div class="meta" id="vMeta"></div>
+    <div class="btns-row" id="btnsArea">
+      <button class="choice-yes" onclick="sayYes()">Hawa! 💖</button>
+      <button class="choice-no" id="noBtn" onmouseover="runAway()" ontouchstart="runAway()">Ýok</button>
+    </div>
+    <div class="meta hidden" id="answerBox"></div>
+    <button class="btn secondary" onclick="goCreate()">Täze çakylyk döret</button>
+  </div>
+
+  <script>
+    function encodeData(obj) {
+      const json = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+    function decodeData(str) {
+      const json = decodeURIComponent(escape(atob(str)));
+      return JSON.parse(json);
+    }
+    let lastUrl = "";
+    function makeLink() {
+      const data = {
+        type: document.getElementById("type").value,
+        from: document.getElementById("from").value.trim() || "Biri",
+        to: document.getElementById("to").value.trim() || "Sen",
+        msg: document.getElementById("msg").value.trim() || "Bileje owadan wagt geçireli!",
+        place: document.getElementById("place").value.trim() || "Ylalaşylan ýerde"
+      };
+      const code = encodeData(data);
+      const base = location.origin + location.pathname;
+      lastUrl = base + "?d=" + encodeURIComponent(code);
+      const box = document.getElementById("linkBox");
+      box.style.display = "block";
+      box.textContent = lastUrl;
+      document.getElementById("copyBtn").classList.remove("hidden");
+      document.getElementById("openBtn").classList.remove("hidden");
+    }
+    function copyLink() {
+      navigator.clipboard?.writeText(lastUrl);
+      alert("Salgy kopiýalandy!");
+    }
+    function openInvite() {
+      location.href = lastUrl;
+    }
+    function runAway() {
+      const btn = document.getElementById("noBtn");
+      const x = (Math.random() - 0.5) * 200;
+      const y = (Math.random() - 0.5) * 110;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+    function sayYes() {
+      document.getElementById("btnsArea").classList.add("hidden");
+      const box = document.getElementById("answerBox");
+      box.classList.remove("hidden");
+      box.innerHTML = "🎉 Ajaýyp! Jogap: <b>Hawa!</b> Duşuşýançak!";
+    }
+    function goCreate() {
+      location.href = location.origin + location.pathname;
+    }
+    (function init() {
+      const params = new URLSearchParams(location.search);
+      const d = params.get("d");
+      if (!d) return;
+      try {
+        const data = decodeData(decodeURIComponent(d));
+        document.getElementById("creator").classList.add("hidden");
+        document.getElementById("viewer").classList.remove("hidden");
+        document.getElementById("vEmoji").textContent = data.type.split(" ")[0] || "💌";
+        document.getElementById("vType").textContent = data.type;
+        document.getElementById("vTitle").textContent = `${data.to}, bileje çykalymy?`;
+        document.getElementById("vMsg").textContent = data.msg;
+        document.getElementById("vMeta").textContent = `${data.from} • ${data.place}`;
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
